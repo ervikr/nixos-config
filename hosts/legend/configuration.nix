@@ -44,6 +44,8 @@
     options = [ "uid=1000" "gid=1000" "rw" "user" "exec" ];
   };
 
+  boot.kernelModules = [ "kvm-amd" "ntfs3" ];
+
 
   networking.hostName = "legend"; # Define your hostname.
 
