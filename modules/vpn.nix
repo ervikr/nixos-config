@@ -1,12 +1,12 @@
-{ pkgs, ... }:
+{ pkgs, pkgs-stable, ... }:
 
 {
-  environment.systemPackages = with pkgs; [
-    proton-vpn
-    wireguard-tools
-    wireguard-ui
-    openconnect-sso
-    rustdesk
+  environment.systemPackages = [
+    pkgs.proton-vpn
+    pkgs.wireguard-tools
+    pkgs.wireguard-ui
+    pkgs.openconnect-sso
+    pkgs-stable.rustdesk
+    pkgs-stable.parsec-bin
   ];
-
 }
