@@ -21,6 +21,14 @@
     };
   };
 
+  xdg.mime.defaultApplications = {
+    "text/html" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+    "x-scheme-handler/about" = "firefox.desktop";
+    "x-scheme-handler/unknown" = "firefox.desktop";
+  };
+
   # Enable Lightweight selfhosted Firefox Send alternative without public upload
   # services.gokapi.enable = true;
 }
