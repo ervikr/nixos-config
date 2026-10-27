@@ -25,7 +25,7 @@
       # ../../modules/podman.nix
       ../../modules/proton-apps.nix
       ../../modules/shell.nix
-      # ../../modules/tailscale-client.nix
+      ../../modules/tailscale-client.nix
       ../../modules/vpn.nix
       ../../modules/virtualbox.nix
       ../../modules/secureboot.nix
