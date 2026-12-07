@@ -7,7 +7,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # Add nixpkgs-stable input for stable packages
-    nixpkgs-stable.url = "github:nixos/nixpkgs?ref=nixos-26.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs?ref=nixos-26.11";
 
     # Lanzaboote for Secure Boot support
     lanzaboote = {
