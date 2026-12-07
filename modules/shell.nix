@@ -4,6 +4,9 @@
   environment.systemPackages = with pkgs; [
     tree
     alacritty
+    ghostty
+    llm-agents.mercat
+    llm-agents.tgrab
     btop
     screen
     tmux

@@ -18,13 +18,15 @@
     # NixOS module for Cisco AnyConnect VPN with Azure AD / SAML SSO web auth
     anyconnect-webauth.url = "github:z10n-dev/nixos-anyconnect-webauth";
 
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, anyconnect-webauth, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, anyconnect-webauth, llm-agents, ... }@inputs:
     let
       # Import the variables from vars.nix
       # vars = import ./vars.nix;
@@ -59,6 +61,11 @@
             # Allow unfree packages
             {
               nixpkgs.config.allowUnfree = true;
+            }
+
+            # Add llm-agents.nix packages to the pkgs set (pkgs.llm-agents.*)
+            {
+              nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
             }
 
             # Inject pkgs-stable into module args

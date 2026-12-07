@@ -15,6 +15,7 @@
     libreoffice
     onlyoffice-desktopeditors
     switcheroo
+    handy
   ];
 
 }
