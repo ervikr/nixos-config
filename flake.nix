@@ -15,11 +15,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Main repository not updated since 2023, using a fork with last commit (to date)
-    openconnect-sso = {
-      url = "github:chpxu/openconnect-sso/bbec987524660950b7e265d7f17bcb8009d77090";
-      flake = false;
-    };
+    # NixOS module for Cisco AnyConnect VPN with Azure AD / SAML SSO web auth
+    anyconnect-webauth.url = "github:z10n-dev/nixos-anyconnect-webauth";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -27,7 +24,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, openconnect-sso, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, anyconnect-webauth, ... }@inputs:
     let
       # Import the variables from vars.nix
       # vars = import ./vars.nix;
@@ -70,19 +67,12 @@
             }
           ] ++ extraModules;
         };
-
-        # Reusable overlay module, so any host can opt in by adding it to its extraModules list
-            openconnectSsoOverlay = {
-              nixpkgs.overlays = [
-                (import "${openconnect-sso}/overlay.nix")
-              ];
-            };
     in {
       nixosConfigurations = {
         # School laptop configuration
         legend = mkNixOSConfig "x86_64-linux" ./hosts/legend/configuration.nix [
           lanzaboote.nixosModules.lanzaboote
-          openconnectSsoOverlay
+          anyconnect-webauth.nixosModules.default
         ];
     };
   };

@@ -44,6 +44,15 @@
   networking.networkmanager.enable = true;
   boot.loader.systemd-boot.enable = true;
 
+  # Cisco AnyConnect VPN with Azure AD / SAML SSO web auth (nixos-anyconnect-webauth)
+  services.anyconnect-webauth = {
+    enable = true;
+    connections.ntnu = {
+      gateway = "vpn.ntnu.no";
+      connectionName = "NTNU VPN";
+    };
+  };
+
   networking.firewall.enable = true;
 
   programs.ssh.startAgent = true;
