@@ -16,6 +16,7 @@
     onlyoffice-desktopeditors
     switcheroo
     handy
+    anki
   ];
 
 }
