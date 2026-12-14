@@ -22,7 +22,7 @@
       ../../modules/networking-tools.nix
       ../../modules/network-sim.nix # imports packet tracer
       ../../modules/plasma.nix
-      # ../../modules/podman.nix
+       ../../modules/podman.nix
       ../../modules/proton-apps.nix
       ../../modules/shell.nix
       ../../modules/tailscale-client.nix
