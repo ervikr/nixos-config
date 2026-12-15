@@ -11,7 +11,7 @@
   # Podman configuration for rootless containers
   virtualisation.podman = {
       enable = true;
-      dockerCompat = true; # Docker compatibility
+      # dockerCompat disabled: conflicts with virtualisation.docker (see modules/docker.nix)
       defaultNetwork.settings.dns_enabled = true;
     };
 }
