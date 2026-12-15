@@ -32,6 +32,7 @@
       ../../modules/qemu-virt.nix
       ../../modules/flatpak.nix
       ../../modules/ai.nix
+      ../../modules/audio.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
