@@ -20,13 +20,16 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # LearnHarness packaged for Nix/NixOS (Electron app, AGPL-3.0-only)
+    learnharness.url = "github:matheusrosafogo/learnharness-nix";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, anyconnect-webauth, llm-agents, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-stable, lanzaboote, home-manager, anyconnect-webauth, llm-agents, learnharness, ... }@inputs:
     let
       # Import the variables from vars.nix
       # vars = import ./vars.nix;
@@ -66,6 +69,17 @@
             # Add llm-agents.nix packages to the pkgs set (pkgs.llm-agents.*)
             {
               nixpkgs.overlays = [ llm-agents.overlays.shared-nixpkgs ];
+            }
+
+            # Add the LearnHarness package to the pkgs set (pkgs.learnharness)
+            # NOTE: upstream's overlay reads final.system, which infinitely recurses
+            # with current nixpkgs, so define it here using the known system instead
+            {
+              nixpkgs.overlays = [
+                (final: prev: {
+                  learnharness = learnharness.packages.${system}.default;
+                })
+              ];
             }
 
             # Inject pkgs-stable into module args

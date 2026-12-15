@@ -17,6 +17,7 @@
     switcheroo
     handy
     anki
+    learnharness
   ];
 
 }
