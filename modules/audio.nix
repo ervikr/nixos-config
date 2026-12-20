@@ -20,6 +20,8 @@
       Type = "oneshot";
       RemainAfterExit = true;
       ExecStart = pkgs.writeShellScript "androidmic-source" ''
+        # pactl (from pulseaudio) is not in the default systemd user service PATH
+        export PATH="${pkgs.pulseaudio}/bin:$PATH"
         # wait for pipewire-pulse to be ready
         for i in $(seq 1 30); do
           pactl info >/dev/null 2>&1 && break
@@ -28,7 +30,7 @@
         pactl list sinks short | grep -q androidmic || \
           pactl load-module module-null-sink sink_name=androidmic sink_properties=device.description="AndroidMic"
         pactl list sources short | grep -q output.androidmic || \
-          pactl load-module module-virtual-source source_name=androidmic source_properties=device.description="AndroidMic (phone mic)" master=androidmic.monitor
+          pactl load-module module-virtual-source source_name=androidmic source_properties='device.description="AndroidMic (phone mic)"' master=androidmic.monitor
       '';
     };
   };
