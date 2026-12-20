@@ -6,17 +6,19 @@
     rnnoise-plugin   # the noise-suppression effect EasyEffects loads
     qpwgraph         # optional: see the PipeWire graph
     android-mic      # Use your Android phone as a microphone for your PC
-    pulseaudio       # provides pactl, used to create the null sink below
+    pulseaudio       # provides pactl, used by the androidmic-source service below
   ];
 
-  # Create a dedicated null sink for android-mic. The phone mic shows up in
-  # apps as the sink's monitor source ("Monitor of AndroidMic").
-  # Note: module-virtual-source was removed — pipewire-pulse does not pass the
-  # master relation to WirePlumber, which then links the virtual source's
-  # capture side to the default capture device (internal mic) instead.
+  # Create a dedicated null sink for android-mic plus a virtual source fed
+  # from the sink's monitor, so the phone mic shows up in apps as a regular
+  # input ("AndroidMic") — KDE and most apps hide monitor sources.
+  # The wait for androidmic.monitor matters: pipewire-pulse only resolves the
+  # virtual source's master= if the monitor already exists; otherwise no
+  # target is set and WirePlumber links the capture side to the internal mic.
+  # The monitor.rules below pins the same target as belt and braces.
   # Descriptions with spaces don't survive pipewire-pulse's module arg parsing.
   systemd.user.services.androidmic-source = {
-    description = "AndroidMic null sink (phone mic input via its monitor)";
+    description = "AndroidMic null sink + virtual input source";
     after = [ "pipewire-pulse.service" ];
     wants = [ "pipewire-pulse.service" ];
     wantedBy = [ "default.target" ];
@@ -33,6 +35,13 @@
         done
         pactl list sinks short | grep -q androidmic || \
           pactl load-module module-null-sink sink_name=androidmic sink_properties=device.description="AndroidMic"
+        # wait for the null sink's monitor so master= resolves below
+        for i in $(seq 1 10); do
+          pactl list sources short | grep -q androidmic.monitor && break
+          sleep 1
+        done
+        pactl list sources short | grep -q output.androidmic || \
+          pactl load-module module-virtual-source source_name=androidmic source_properties=device.description="AndroidMic" master=androidmic.monitor
       '';
     };
   };
@@ -53,6 +62,19 @@
         "custom.androidmic-routing" = "required";
       };
     };
+    # Pin the virtual source's capture side (input.androidmic) to the null
+    # sink node ("androidmic" — its capture ports are the monitor). Without a
+    # defined target, WirePlumber's default policy links it to the internal mic.
+    "monitor.rules" = [
+      {
+        matches = [ { "node.name" = "input.androidmic"; } ];
+        actions = {
+          "update-props" = {
+            "target.object" = "androidmic";
+          };
+        };
+      }
+    ];
   };
 
   services.pipewire.wireplumber.extraScripts."androidmic-routing.lua" = ''
