@@ -6,13 +6,16 @@
     rnnoise-plugin   # the noise-suppression effect EasyEffects loads
     qpwgraph         # optional: see the PipeWire graph
     android-mic      # Use your Android phone as a microphone for your PC
-    pulseaudio       # provides pactl, used to create the virtual source below
+    pulseaudio       # provides pactl, used to create the null sink below
   ];
 
-  # Create a dedicated null sink for android-mic plus a virtual input source
-  # from its monitor, so the phone mic shows up as a selectable input in apps.
+  # Create a dedicated null sink for android-mic. The phone mic shows up in
+  # apps as the sink's monitor source ("Monitor of AndroidMic (phone mic)").
+  # Note: module-virtual-source was removed — pipewire-pulse does not pass the
+  # master relation to WirePlumber, which then links the virtual source's
+  # capture side to the default capture device (internal mic) instead.
   systemd.user.services.androidmic-source = {
-    description = "AndroidMic null sink + virtual input source";
+    description = "AndroidMic null sink (phone mic input via its monitor)";
     after = [ "pipewire-pulse.service" ];
     wants = [ "pipewire-pulse.service" ];
     wantedBy = [ "default.target" ];
@@ -28,9 +31,7 @@
           sleep 1
         done
         pactl list sinks short | grep -q androidmic || \
-          pactl load-module module-null-sink sink_name=androidmic sink_properties=device.description="AndroidMic"
-        pactl list sources short | grep -q output.androidmic || \
-          pactl load-module module-virtual-source source_name=androidmic source_properties='device.description="AndroidMic (phone mic)"' master=androidmic.monitor
+          pactl load-module module-null-sink sink_name=androidmic sink_properties='device.description="AndroidMic (phone mic)"'
       '';
     };
   };
