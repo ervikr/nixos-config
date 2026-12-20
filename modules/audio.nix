@@ -10,10 +10,11 @@
   ];
 
   # Create a dedicated null sink for android-mic. The phone mic shows up in
-  # apps as the sink's monitor source ("Monitor of AndroidMic (phone mic)").
+  # apps as the sink's monitor source ("Monitor of AndroidMic").
   # Note: module-virtual-source was removed — pipewire-pulse does not pass the
   # master relation to WirePlumber, which then links the virtual source's
   # capture side to the default capture device (internal mic) instead.
+  # Descriptions with spaces don't survive pipewire-pulse's module arg parsing.
   systemd.user.services.androidmic-source = {
     description = "AndroidMic null sink (phone mic input via its monitor)";
     after = [ "pipewire-pulse.service" ];
@@ -31,7 +32,7 @@
           sleep 1
         done
         pactl list sinks short | grep -q androidmic || \
-          pactl load-module module-null-sink sink_name=androidmic sink_properties='device.description="AndroidMic (phone mic)"'
+          pactl load-module module-null-sink sink_name=androidmic sink_properties=device.description="AndroidMic"
       '';
     };
   };
