@@ -12,6 +12,13 @@ sudo nixos-rebuild switch --flake .#host
 Where \#host is any of the following devices: 
 - legend
 
+### Building without activating
+To test that the configuration evaluates and builds without changing the running system, use
+```
+nixos-rebuild build --flake .#host
+```
+This does not require sudo and does not activate the configuration. Use this to verify changes (e.g. a new module) before running `switch`.
+
 ## The NH tool
 
 Using nh you can simplify a lot of the commands you need to run for nix flakes.
